@@ -90,7 +90,7 @@
         <audio id="audio-wrong" src="../mario_die.mp3" preload="auto"></audio>
         <audio id="audio-stage-clear" src="../mario_stage_clear.mp3" preload="auto"></audio>
         <header class="text-center mb-12">
-            <h1 class="text-4xl md:text-5xl font-bold text-slate-800">Exploring what you've learned....</h1>
+    
             
         </header>
 
@@ -603,8 +603,7 @@
                 terminalFeedback.textContent = '🥳 Simulation Complete! All diagnostic steps logged.';
                 terminalFeedback.classList.add('bg-green-200', 'text-green-800');
                 
-                // *** UPDATED SOUND TO MARIO STAGE CLEAR ***
-                playStageClearSound(); 
+                playStageClearSound(); // Play mario_stage_clear.mp3
                 
                 appendOutput('STAGE CLEAR: Network issue logged. Exiting simulator...', 'text-green-400 font-bold');
                 terminalInput.disabled = true;
@@ -654,11 +653,14 @@
                     appendOutput(`Unknown host or IP: ${target}`, 'text-red-400');
                 }
             } 
-            // --- REMOVED FIX GATEWAY COMMAND HANDLING ---
+            // --- Unknown command ---
             else {
                 appendOutput(`'${command}' is not recognized as an internal or external command.`, 'text-red-400');
             }
         };
+
+        // *** FIX: Scroll to the top of the page when content loads ***
+        window.scrollTo(0, 0);
     });
 </script>
 </body>
