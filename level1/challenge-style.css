@@ -1,0 +1,239 @@
+/* Color Palette (Cyan: #009ac7, Gray: #8b8b8b, White: #ffffff) */
+:root {
+    --primary-color: #6B88FE;
+    --secondary-color: #8b8b8b;
+    --background-color: #ffffff;
+    --success-color: #28a745;
+    --danger-color: #dc3545;
+    --box-shadow-color: rgba(0, 0, 0, 0.1);
+}
+
+body {
+    font-family: 'Roboto', sans-serif;
+    background-color: var(--background-color);
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    color: #333;
+}
+
+header {
+    width: 100%;
+    padding: 18px 0;
+    background-color: transparent; /* fully transparent so vines show through */
+    color: #ffffff;
+    box-shadow: none;
+    z-index: 100;
+    position: relative;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.6);
+}
+
+.page-header .header-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 10px 20px;
+    text-align: center;
+}
+
+.main-container {
+    width: 100%;
+    max-width: 1200px;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.challenge-box {
+    background-color: #f8f8f8;
+    padding: 25px;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px var(--box-shadow-color);
+    margin-bottom: 30px;
+}
+
+h2 {
+    color: var(--primary-color);
+    border-bottom: 2px solid var(--secondary-color);
+    padding-bottom: 10px;
+}
+
+.challenge-instruction {
+    font-style: italic;
+    margin-bottom: 20px;
+}
+
+/* --- Drag and Drop Styles --- */
+
+.ordering-challenge {
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
+}
+
+.left-panel, .right-panel {
+    background: white;
+    border-radius: 8px;
+    padding: 12px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+}
+
+.left-panel {
+    flex: 1 1 60%;
+}
+
+.right-panel {
+    flex: 0 0 36%;
+    /* Restore automatic height so the panel expands with content and doesn't force internal scrolling */
+    min-height: auto;
+    display: block;
+}
+
+.panel-title {
+    margin: 0 0 10px 0;
+    color: var(--primary-color);
+}
+
+.drop-zones {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.drag-items {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    /* Allow the items container to grow naturally so scrolling is not required */
+    max-height: none;
+    overflow-y: visible;
+    padding-right: 6px;
+}
+
+.drop-zone {
+    min-height: 56px;
+    background-color: #fbfdff;
+    border: 2px dashed #e6eef2;
+    border-radius: 6px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    font-weight: 700;
+    color: var(--secondary-color);
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+}
+
+.drop-zone::before {
+    content: attr(data-index);
+    display: inline-block;
+    min-width: 30px;
+    text-align: right;
+    color: var(--secondary-color);
+    opacity: 0.9;
+}
+
+.drop-zone.hover {
+    background-color: #e6f8ff;
+    border-color: var(--primary-color);
+    transform: translateY(-2px);
+}
+
+.draggable-step {
+    background-color: var(--primary-color);
+    color: white;
+    padding: 12px;
+    border-radius: 5px;
+    cursor: grab;
+    box-shadow: 0 2px 4px var(--box-shadow-color);
+    font-weight: 500;
+    text-align: center;
+}
+.draggable-step:active {
+    cursor: grabbing;
+}
+
+.draggable-step.placed {
+    cursor: grab;
+    text-align: left;
+}
+
+/* --- Multiple Choice Styles --- */
+
+.question-block {
+    margin-bottom: 20px;
+    padding: 15px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    background-color: var(--background-color);
+}
+
+.question-text {
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.option-label {
+    display: block;
+    margin-bottom: 5px;
+    cursor: pointer;
+    padding: 5px;
+    border-radius: 3px;
+    transition: background-color 0.2s;
+}
+.option-label:hover {
+    background-color: #eee;
+}
+
+/* --- Button and Feedback Styles --- */
+
+.action-button {
+    padding: 12px 25px;
+    font-size: 1.1rem;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    margin-top: 15px;
+}
+
+.primary-button {
+    background-color: var(--primary-color);
+    color: white;
+}
+.primary-button:hover {
+    background-color: #007a9b;
+}
+
+.feedback-message {
+    margin-top: 15px;
+    padding: 10px;
+    border-radius: 5px;
+    font-weight: 700;
+    display: none;
+}
+
+.correct {
+    background-color: #e6ffed;
+    color: var(--success-color);
+    border: 1px solid var(--success-color);
+}
+
+.incorrect {
+    background-color: #fdeded;
+    color: var(--danger-color);
+    border: 1px solid var(--danger-color);
+}
+
+/* Responsive */
+@media (max-width: 880px) {
+    .ordering-challenge {
+        flex-direction: column;
+    }
+    .right-panel {
+        order: 2;
+        min-height: auto;
+    }
+}

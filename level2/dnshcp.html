@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Networking Fundamentals Challenge: DNS and DHCP</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../retro.css">
+    <style>
+        /* Retro Mario-inspired theme */
+        :root{
+            --mario-red:#C62828;
+            --mario-blue:#1976D2;
+            --mario-green:#66BB6A;
+            --mario-gold:#FFD54F;
+            --card-bg: rgba(255,255,255,0.92);
+            --pixel-border: 6px solid #000000;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif;
+            line-height: 1.45;
+            color: #fff;
+            margin: 0;
+            padding: 0;
+            background-color: #63a4ff; /* fallback */
+            /* Mario stage background (local image in same folder) */
+            background-image: url('mariostage.png');
+            background-repeat: no-repeat;
+            background-position: center top;
+            background-size: contain; /* cover the viewport */
+            background-attachment: fixed;
+        }
+
+        /* Dark overlay to improve readability over the stage background */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.55);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Main content card with slight translucency so background shows through */
+        .container {
+            max-width: 1000px;
+            margin: 40px auto;
+            /* Warmer, gentle translucent background to reduce stark white */
+            background: rgba(255,244,230,0.92); /* warm cream tint */
+            padding: 28px;
+            border-radius: 10px;
+            box-shadow: 0 18px 40px rgba(0,0,0,0.8);
+            border-top: 8px solid var(--mario-gold);
+            color: #000;
+            backdrop-filter: blur(2px);
+            border-left: 8px solid #000; /* pixel feel */
+            position: relative;
+            z-index: 1; /* be above the dark overlay */
+        }
+
+        h1 {
+            color: #8b8b8b;
+            text-align: center;
+            margin-bottom: 18px;
+            font-size: 1.6rem;
+            line-height: 1.2;
+            letter-spacing: 1px;
+            text-shadow: 2px 2px 0 #000;
+        }
+        .lead {
+            text-align: center;
+            margin: 0 auto 18px auto;
+            font-size: 0.75rem;
+            color: #8b8b8b;
+            background: linear-gradient(180deg, rgba(0,0,0,0.55), rgba(0,0,0,0.45));
+            padding: 12px 16px;
+            border-radius: 6px;
+            border: 4px solid #000;
+            display: inline-block;
+            max-width: 920px;
+            text-shadow: 1px 1px 0 #000;
+        }
+        
+        h2 {
+            color: #8b8b8b;
+            text-align: center;
+            margin-top: 10px;
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+            text-shadow: 2px 2px 0 #000;
+        }
+
+        .flow-container {
+            display: flex;
+            flex-direction: row;
+            justify-content: space-around;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .flow-column {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 0 10px;
+        }
+
+        /* Responsive adjustments for flow columns */
+        @media (max-width: 768px) {
+            .flow-container {
+                flex-direction: column;
+            }
+            .flow-column {
+                padding: 0;
+            }
+        }
+
+        .step {
+            background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+            border: 4px solid #000;
+            padding: 14px 16px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            width: 100%;
+            box-shadow: 6px 6px 0 rgba(0,0,0,0.8);
+            cursor: pointer;
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
+            max-width: 450px;
+        }
+
+        .step:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.18);
+            background-color: rgba(255,255,240,0.98);
+        }
+
+        .step-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #8b8b8b;
+            margin-bottom: 6px;
+        }
+
+        .step-header span:first-child {
+            display: flex;
+            align-items: center;
+        }
+
+        .step-header .icon {
+            margin-right: 10px;
+            font-size: 1.4em;
+            filter: drop-shadow(0 1px 0 rgba(255,255,255,0.8));
+        }
+
+        .step-content {
+            display: none;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px dashed rgba(0,86,204,0.12);
+            color: #20374a;
+            font-size: 0.95em;
+        }
+
+        .step.active .step-content {
+            display: block;
+        }
+
+        .step.active {
+            background-color: rgba(245,251,255,0.96);
+            border-color: rgba(0,102,204,0.9);
+            box-shadow: 0 16px 36px rgba(4,18,64,0.18);
+        }
+
+        .toggle-icon {
+            font-size: 1.2em;
+            color: #0066CC;
+        }
+
+        .step.active .toggle-icon::before { content: '▲'; }
+        .step:not(.active) .toggle-icon::before { content: '▼'; }
+
+        /* GAME-SPECIFIC STYLES (AOL-inspired buttons) */
+        .game-area {
+            display: flex;
+            justify-content: space-around;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .game-section {
+            flex: 1;
+            min-width: 300px;
+            max-width: 480px;
+            padding: 18px;
+            border: 6px solid #000;
+            border-radius: 6px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+            box-shadow: 10px 10px 0 rgba(0,0,0,0.8);
+            color: #8b8b8b;
+        }
+
+        @media (max-width: 768px) {
+            .game-area {
+                flex-direction: column;
+                align-items: center;
+            }
+            .game-section {
+                min-width: unset;
+                max-width: 100%;
+                width: 95%;
+            }
+        }
+
+        .game-section h2 {
+            margin-top: 0;
+            font-size: 1.4em;
+            border-bottom: 2px solid #0066CC;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            color: #8b8b8b;
+        }
+        .question-box {
+            font-size: 0.7rem;
+            margin-bottom: 12px;
+            padding: 10px;
+            border-radius: 4px;
+            background-color: rgba(0,0,0,0.6);
+            text-align: center;
+            border: 4px solid #000;
+            min-height: 56px; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        /* Glossy AOL-esque option buttons */
+        .options button {
+            display: block;
+            width: 100%;
+            padding: 12px 14px;
+            margin: 8px 0;
+            font-size: 0.65rem;
+            cursor: pointer;
+            border: 4px solid #000;
+            border-radius: 2px;
+            transition: transform 0.06s ease, box-shadow 0.08s ease;
+            background: linear-gradient(180deg, var(--mario-red) 0%, #9b1f1f 80%);
+            color: #fff;
+            text-shadow: 1px 1px 0 #000;
+            font-weight: 700;
+            box-shadow: 6px 6px 0 rgba(0,0,0,0.85);
+            text-align: left;
+            letter-spacing: 0.5px;
+        }
+
+        .options button:hover {
+            transform: translateY(-3px);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.32), 0 10px 20px rgba(6,24,64,0.26);
+            color: #fffde0;
+        }
+        .options button:disabled {
+            opacity: 0.6;
+            transform: none;
+            box-shadow: none;
+            filter: grayscale(10%);
+            cursor: default;
+        }
+
+        .result-box {
+            text-align: center;
+            margin-top: 14px;
+            padding: 12px;
+            border-radius: 4px;
+            min-height: 52px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            color: #8b8b8b;
+            border: 4px solid #000;
+            background: rgba(0,0,0,0.6);
+            box-shadow: 6px 6px 0 rgba(0,0,0,0.8);
+        }
+        .correct {
+            background: linear-gradient(180deg,#1b5e20, #2e7d32);
+            color: #fff;
+            border: 4px solid #000;
+        }
+        .incorrect {
+            background: linear-gradient(180deg,#b71c1c, #c62828);
+            color: #fff;
+            border: 4px solid #000;
+        }
+
+        .next-button {
+            display: none;
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+            background: linear-gradient(180deg,var(--mario-gold) 0%, #f0b020 70%);
+            color: #000;
+            border: 4px solid #000;
+            border-radius: 3px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 8px 8px 0 rgba(0,0,0,0.9);
+        }
+        .next-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 26px rgba(4,18,64,0.16);
+        }
+
+        /* Focus outlines for keyboard users */
+        .options button:focus, .next-button:focus { outline: 3px solid rgba(0,102,204,0.22); }
+
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            font-size: 0.9em;
+            color: #0b2b4a;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>🛠️ Networking Fundamentals Challenge: DNS & DHCP</h1>
+        <p class="lead">
+            Master the core concepts of name resolution (DNS) and address assignment (DHCP).
+        </p>
+
+        <!-- NETWORKING CONCEPTS FLOWS -->
+        <div class="flow-container">
+            <div class="flow-column">
+                <h2>🌐 Web Resolution: The Essential DNS Records (A, AAAA, CNAME)</h2>
+                <div class="step" id="dns-a">
+                    <div class="step-header">
+                        <span><span class="icon">4️⃣</span> A Record (The Classic IP)</span>
+                        <span class="toggle-icon"></span>
+                    </div>
+                    <div class="step-content">
+                        <p><strong>What it does:</strong> <br><ul><li><b>Main address book entry</b> that tells your computer the <b>classic number address</b> (like <code>192.168.1.1</code>) for a website like <code>google.com</code>. It uses the older, shorter IPv4 number system.</p></li>
+                    </div>
+                </div>
+                <div class="step" id="dns-aaaa">
+                    <div class="step-header">
+                        <span><span class="icon">6️⃣</span> AAAA Record (The Modern IP)</span>
+                        <span class="toggle-icon"></span>
+                    </div>
+                    <div class="step-content">
+                        <p><strong>What it does:</strong> This is the **new, long number address** used by modern systems because the internet ran out of the old IPv4 numbers. It helps your computer find modern websites using the IPv6 system.</p>
+                    </div>
+                </div>
+                <div class="step" id="dns-cname">
+                    <div class="step-header">
+                        <span><span class="icon">🔗</span> CNAME Record (The Nickname)</span>
+                        <span class="toggle-icon"></span>
+                    </div>
+                    <div class="step-content">
+                        <p><strong>What it does:</strong> This creates a **nickname or shortcut**. It tells the internet, 'Don't look up this name (`blog.site.com`), look up this other name instead (`mainserver.provider.net`).'</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flow-column">
+                <h2>🔌 DHCP: The IP Address Manager</h2>
+                <div class="step" id="dhcp-scope">
+                    <div class="step-header">
+                        <span><span class="icon">📡</span> Scope (The IP Pool)</span>
+                        <span class="toggle-icon"></span>
+                    </div>
+                    <div class="step-content">
+                        <p><strong>What it is:</strong> The **master list of IP addresses** the server is allowed to give out on your network. If an address isn't in the Scope, the server can't use it. (Example: addresses from <code>192.168.1.50</code> to <code>192.168.1.200</code>).</p>
+                    </div>
+                </div>
+                <div class="step" id="dhcp-exclusion">
+                    <div class="step-header">
+                        <span><span class="icon">🚫</span> Exclusions (The No-Go Zone)</span>
+                        <span class="toggle-icon"></span>
+                    </div>
+                    <div class="step-content">
+                        <p><strong>What it is:</strong> Addresses **inside the main list** (Scope) that are **off-limits** to the DHCP server. These IPs are saved for devices like routers or printers that need a permanent, unchanging address.</p>
+                    </div>
+                </div>
+                <div class="step" id="dhcp-lease">
+                    <div class="step-header">
+                        <span><span class="icon">⏳</span> Lease (The Rental Agreement)</span>
+                        <span class="toggle-icon"></span>
+                    </div>
+                    <div class="step-content">
+                        <p><strong>What it is:</strong> The **rental agreement** for your IP address. It’s the amount of time (e.g., 8 hours or 8 days) your device can use the address before it has to check back in with the server to keep it.</p>
+                    </div>
+                </div>
+                <div class="step" id="dhcp-reservation">
+                    <div class="step-header">
+                        <span><span class="icon">📌</span> Reservation (The VIP Pass)</span>
+                        <span class="toggle-icon"></span>
+                    </div>
+                    <div class="step-content">
+                        <p><strong>What it is:</strong> A **VIP pass** that links a device's unique hardware ID (**MAC address**) to a specific, permanent IP address. The device always gets that specific IP when it asks the DHCP server.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- QUIZ AREA -->
+        <div class="game-area">
+            
+            <!-- DNS QUIZ -->
+            <div class="game-section">
+                <h2>DNS Router Challenge</h2>
+                <div id="dns-question" class="question-box"></div>
+                <div class="options" id="dns-options"></div>
+                <div id="dns-result" class="result-box">Select the correct record type.</div>
+                <button id="dns-next-button" class="next-button" onclick="loadNextDnsScenario()">Next DNS Challenge</button>
+            </div>
+
+            <!-- DHCP QUIZ -->
+            <div class="game-section">
+                <h2>DHCP Management Challenge</h2>
+                <div id="dhcp-question" class="question-box"></div>
+                <div class="options" id="dhcp-options"></div>
+                <div id="dhcp-result" class="result-box">Select the correct DHCP element.</div>
+                <button id="dhcp-next-button" class="next-button" onclick="loadNextDhcpScenario()">Next DHCP Challenge</button>
+            </div>
+
+        </div>
+        </div>
+
+        <!-- Back to Level 2 main button: hidden until both challenges complete -->
+        <div style="text-align:center; margin-top:18px;">
+            <button id="back-to-level2-main" class="next-button" style="display:none; width:auto; padding:12px 18px;">Back to Level 2 Main</button>
+        </div>
+        <!-- Level 3 Challenge button (hidden until Level 2 fully complete) -->
+        <div style="text-align:center; margin-top:12px;">
+            <a id="level3-link" class="action-button success-button" href="../level3/resolving.html" style="display:none; padding:12px 18px;">Level 3 Challenge</a>
+        </div>
+    </div>
+
+    <script>
+    // --- Audio assets (repo-root files) ---
+    const audioWrong = new Audio('../mario_die.mp3');
+    const audioRight = new Audio('../mario_1up.mp3');
+    const audioStageClear = new Audio('../mario_stage_clear.mp3');
+
+        // Ensure quick playback even if user clicks rapidly
+        audioWrong.preload = 'auto';
+        audioRight.preload = 'auto';
+        audioStageClear.preload = 'auto';
+
+        // Track whether stage clear has already been played
+        let stageClearPlayed = false;
+
+        // Helper to attempt play (handles browsers' autoplay restrictions gracefully)
+        function tryPlay(audio) {
+            if (!audio) return;
+            // clone to allow overlapping same sound play
+            const a = audio.cloneNode();
+            a.play().catch(() => {
+                // ignore play errors (user gesture required in some browsers)
+            });
+        }
+        // --- Shared Utility ---
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // --- DNS GAME LOGIC ---
+        const dnsScenarios = [
+            {
+                question: "Goal: Find the **classic, shorter IPv4 address** (like 104.24.0.1) for the main website, `example.com`.",
+                answer: "A",
+                options: ['A', 'AAAA', 'CNAME'],
+                explanation: "The **A record** is the standard, classic way to match a name to an IPv4 number address."
+            },
+            {
+                question: "Goal: Make the address `blog.example.com` just a **nickname** that points to the main website's server name, `main.server.net`.",
+                answer: "CNAME",
+                options: ['A', 'AAAA', 'CNAME'],
+                explanation: "The **CNAME record** creates a simple shortcut or alias from one website name to another."
+            },
+            {
+                question: "Goal: Find the **long, modern IPv6 address** for the website, `www.example.com`.",
+                answer: "AAAA",
+                options: ['A', 'AAAA', 'CNAME'],
+                explanation: "The **AAAA record** (quad-A) is always used when you need to find an IPv6 address."
+            },
+            {
+                question: "Goal: Make the IP address for the site's server a **classic IPv4 number** (`172.31.25.10`).",
+                answer: "A",
+                options: ['A', 'AAAA', 'CNAME'],
+                explanation: "If you need an IPv4 number, you need to use an **A record**."
+            }
+        ];
+
+        let currentDnsScenarioIndex = 0;
+        let isDnsAnswered = false;
+
+        const dnsQuestionDiv = document.getElementById('dns-question');
+        const dnsResultDiv = document.getElementById('dns-result');
+        const dnsOptionsDiv = document.getElementById('dns-options');
+        const dnsNextButton = document.getElementById('dns-next-button');
+        
+        function loadDnsScenario(index) {
+            if (index >= dnsScenarios.length) {
+                dnsQuestionDiv.innerHTML = "DNS Challenge Completed!";
+                dnsOptionsDiv.style.display = 'none';
+                dnsNextButton.style.display = 'none';
+                dnsResultDiv.innerHTML = "You mastered the DNS basics!";
+                dnsResultDiv.className = 'correct';
+                checkForStageClear();
+                return;
+            }
+
+            const scenario = dnsScenarios[index];
+            isDnsAnswered = false;
+            dnsOptionsDiv.innerHTML = '';
+            
+            dnsQuestionDiv.innerHTML = `<span style="font-weight:700;">Challenge:</span> ${scenario.question}`;
+
+            const shuffledDnsOptions = shuffleArray([...scenario.options]);
+            const prefixes = ['A', 'B', 'C'];
+            
+            shuffledDnsOptions.forEach((option, idx) => {
+                const button = document.createElement('button');
+                button.textContent = `${prefixes[idx]}. ${option} Record`;
+                button.dataset.code = option;
+                button.onclick = () => checkDnsAnswer(option);
+                dnsOptionsDiv.appendChild(button);
+            });
+
+            dnsResultDiv.innerHTML = "Select the correct record type.";
+            dnsResultDiv.className = '';
+            dnsNextButton.style.display = 'none';
+            dnsOptionsDiv.style.display = 'block';
+        }
+
+        function checkDnsAnswer(userAnswer) {
+            if (isDnsAnswered) return;
+            isDnsAnswered = true;
+            
+            const scenario = dnsScenarios[currentDnsScenarioIndex];
+            const correctAnswer = scenario.answer;
+            
+            Array.from(dnsOptionsDiv.querySelectorAll('button')).forEach(btn => {
+                btn.disabled = true;
+                if (btn.dataset.code === correctAnswer) {
+                    btn.style.backgroundColor = '#4CAF50';
+                    btn.style.borderColor = '#388e3c';
+                }
+            });
+
+            if (userAnswer === correctAnswer) {
+                dnsResultDiv.className = 'correct';
+                dnsResultDiv.innerHTML = `✅ Correct! ${scenario.explanation}`;
+                tryPlay(audioRight);
+            } else {
+                dnsResultDiv.className = 'incorrect';
+                dnsResultDiv.innerHTML = `❌ Incorrect. The correct answer is **${correctAnswer} Record**. ${scenario.explanation}`;
+                tryPlay(audioWrong);
+            }
+
+            dnsNextButton.style.display = 'block';
+        }
+
+        function loadNextDnsScenario() {
+            currentDnsScenarioIndex++;
+            loadDnsScenario(currentDnsScenarioIndex);
+            checkForStageClear();
+        }
+
+        // --- DHCP GAME LOGIC ---
+        const dhcpScenarios = [
+            {
+                question: "You need to make sure the school's server always gets the permanent IP address 192.168.1.10. What ensures this permanent link?",
+                answer: "Reservation",
+                options: ['Scope', 'Lease', 'Exclusion', 'Reservation'],
+                explanation: "A **Reservation** gives a device a permanent, fixed IP by linking it to the device's unique hardware (MAC) address."
+            },
+            {
+                question: "The DHCP server is configured to only hand out IP addresses between 192.168.1.50 and 192.168.1.250. What is this overall range called?",
+                answer: "Scope",
+                options: ['Scope', 'Lease', 'Exclusion', 'Reservation'],
+                explanation: "The **Scope** is the total pool of addresses the DHCP server controls for a network."
+            },
+            {
+                question: "You set aside addresses 192.168.1.1 through 1.20 so the DHCP server **cannot** assign them. What are you creating?",
+                answer: "Exclusion",
+                options: ['Scope', 'Lease', 'Exclusion', 'Reservation'],
+                explanation: "An **Exclusion** sets aside a range of addresses inside the Scope to prevent the DHCP server from handing them out."
+            },
+            {
+                question: "Your computer has been using the same IP address for two days, but that time limit is about to expire. What is the name for this time limit?",
+                answer: "Lease",
+                options: ['Scope', 'Lease', 'Exclusion', 'Reservation'],
+                explanation: "The **Lease** is the rental time for an IP address. Once it expires, the device needs to renew it."
+            }
+        ];
+
+        let currentDhcpScenarioIndex = 0;
+        let isDhcpAnswered = false;
+
+        const dhcpQuestionDiv = document.getElementById('dhcp-question');
+        const dhcpResultDiv = document.getElementById('dhcp-result');
+        const dhcpOptionsDiv = document.getElementById('dhcp-options');
+        const dhcpNextButton = document.getElementById('dhcp-next-button');
+
+        function loadDhcpScenario(index) {
+            if (index >= dhcpScenarios.length) {
+                dhcpQuestionDiv.innerHTML = "DHCP Challenge Completed!";
+                dhcpOptionsDiv.style.display = 'none';
+                dhcpNextButton.style.display = 'none';
+                dhcpResultDiv.innerHTML = "You mastered the DHCP basics!";
+                dhcpResultDiv.className = 'correct';
+                checkForStageClear();
+                return;
+            }
+
+            const scenario = dhcpScenarios[index];
+            isDhcpAnswered = false;
+            dhcpOptionsDiv.innerHTML = '';
+            
+            dhcpQuestionDiv.innerHTML = `<span style="font-weight:700;">Scenario:</span> ${scenario.question}`;
+
+            const shuffledDhcpOptions = shuffleArray([...scenario.options]);
+            const prefixes = ['A', 'B', 'C', 'D'];
+            
+            shuffledDhcpOptions.forEach((option, idx) => {
+                const button = document.createElement('button');
+                button.textContent = `${prefixes[idx]}. ${option}`;
+                button.dataset.code = option;
+                button.onclick = () => checkDhcpAnswer(option);
+                dhcpOptionsDiv.appendChild(button);
+            });
+
+            dhcpResultDiv.innerHTML = "Select the correct DHCP element.";
+            dhcpResultDiv.className = '';
+            dhcpNextButton.style.display = 'none';
+            dhcpOptionsDiv.style.display = 'block';
+        }
+
+        function checkDhcpAnswer(userAnswer) {
+            if (isDhcpAnswered) return;
+            isDhcpAnswered = true;
+            
+            const scenario = dhcpScenarios[currentDhcpScenarioIndex];
+            const correctAnswer = scenario.answer;
+            
+            Array.from(dhcpOptionsDiv.querySelectorAll('button')).forEach(btn => {
+                btn.disabled = true;
+                if (btn.dataset.code === correctAnswer) {
+                    btn.style.backgroundColor = '#4CAF50';
+                    btn.style.borderColor = '#388e3c';
+                }
+            });
+
+            if (userAnswer === correctAnswer) {
+                dhcpResultDiv.className = 'correct';
+                dhcpResultDiv.innerHTML = `✅ Correct! ${scenario.explanation}`;
+                tryPlay(audioRight);
+            } else {
+                dhcpResultDiv.className = 'incorrect';
+                dhcpResultDiv.innerHTML = `❌ Incorrect. The correct answer is **${correctAnswer}**. ${scenario.explanation}`;
+                tryPlay(audioWrong);
+            }
+
+            dhcpNextButton.style.display = 'block';
+        }
+
+        function loadNextDhcpScenario() {
+            currentDhcpScenarioIndex++;
+            loadDhcpScenario(currentDhcpScenarioIndex);
+            checkForStageClear();
+        }
+
+        // Called whenever a game may have progressed to completion
+        function checkForStageClear() {
+            const dnsDone = currentDnsScenarioIndex >= dnsScenarios.length;
+            const dhcpDone = currentDhcpScenarioIndex >= dhcpScenarios.length;
+            if (dnsDone && dhcpDone && !stageClearPlayed) {
+                stageClearPlayed = true;
+                tryPlay(audioStageClear);
+                // Show the "Back to Level 2 Main" button when both challenges are complete
+                const backBtn = document.getElementById('back-to-level2-main');
+                if (backBtn) {
+                    backBtn.style.display = 'inline-block';
+                }
+                // Show Level 3 link and mark level2 completion
+                const level3Link = document.getElementById('level3-link');
+                if (level3Link) {
+                    level3Link.style.display = '';
+                    localStorage.setItem('netconfigcon_level2_completed', 'true');
+                }
+            }
+        }
+
+        // --- Initialization ---
+        document.querySelectorAll('.step').forEach(step => {
+            step.addEventListener('click', () => {
+                step.classList.toggle('active');
+            });
+        });
+
+        window.onload = () => {
+             // Start both challenges
+             loadDnsScenario(currentDnsScenarioIndex);
+             loadDhcpScenario(currentDhcpScenarioIndex);
+             // Wire up Back to Level 2 Main button
+             const backBtn = document.getElementById('back-to-level2-main');
+             if (backBtn) {
+                 backBtn.addEventListener('click', () => {
+                     // Navigate to the level2 main page (relative path)
+                     window.location.href = 'index.html';
+                 });
+             }
+        };
+       
+    </script>
+
+    <footer>
+        <p>&copy; 2025 Network Fundamentals. Designed for educational use.</p>
+    </footer>
+
+</body>
+</html>

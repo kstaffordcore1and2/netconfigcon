@@ -1,0 +1,136 @@
+/* Color Palette (Based on previous project) */
+:root {
+    --primary-color: #009ac7; /* Cyan/Wii U Blue */
+    --secondary-color: #8b8b8b; /* Dark Gray */
+    --background-color: #ffffff; /* White */
+    --danger-color: #dc3545;
+    --success-color: #28a745;
+}
+
+body {
+    font-family: 'Roboto', sans-serif;
+    background-color: var(--background-color);
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+}
+
+header {
+    width: 100%;
+    padding: 20px;
+    background-color: var(--secondary-color);
+    color: white;
+    text-align: center;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    z-index: 100;
+}
+
+h1 {
+    margin: 0;
+    font-size: 2.5rem;
+}
+
+p {
+    margin-top: 5px;
+}
+
+.main-container {
+    flex-grow: 1;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start; /* Keep content at the top */
+    width: 100%;
+    padding: 2rem;
+    box-sizing: border-box;
+}
+
+.flow-display {
+    background-color: var(--primary-color);
+    color: white;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+    width: 100%;
+    max-width: 800px;
+    transition: all 0.5s ease-in-out;
+    border: 5px solid var(--secondary-color);
+}
+
+.current-step-title {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-top: 0;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.5);
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+}
+
+.step-content {
+    font-size: 1.2rem;
+    line-height: 1.6;
+}
+
+.step-content strong {
+    color: #ffeb3b; /* Highlight color */
+}
+
+/* Control Buttons */
+#controls {
+    margin-bottom: 30px;
+    display: flex;
+    gap: 15px;
+}
+
+.action-button {
+    padding: 12px 25px;
+    font-size: 1.1rem;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s, transform 0.1s;
+}
+
+.primary-button {
+    background-color: var(--success-color);
+    color: white;
+}
+.primary-button:hover {
+    background-color: #1f8b37;
+}
+
+#next-button, #prev-button {
+    background-color: var(--secondary-color);
+    color: white;
+}
+#next-button:hover, #prev-button:hover {
+    background-color: #6a6a6a;
+}
+
+.danger-button {
+    background-color: var(--danger-color);
+    color: white;
+}
+.danger-button:hover {
+    background-color: #c82333;
+}
+
+/* Responsive adjustments */
+@media (max-width: 600px) {
+    h1 {
+        font-size: 1.5rem;
+    }
+    .current-step-title {
+        font-size: 1.5rem;
+    }
+    .action-button {
+        padding: 10px 15px;
+        font-size: 1rem;
+    }
+    #controls {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+}

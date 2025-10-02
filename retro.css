@@ -1,0 +1,71 @@
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+:root{
+    /* Tuned NES/Mario-like palette */
+    --mario-bg: #6ec1ff;         /* sky */
+    --mario-red: #cc0000;        /* classic Mario red */
+    --mario-blue: #0022cc;       /* deep blue */
+    --mario-gold: #ffd800;       /* bright gold */
+    --mario-green: #00a859;      /* green */
+    --card-bg: #fff8dc;          /* warm parchment for cards */
+    --pixel-border: 6px solid #000;
+}
+
+/* Base page styling */
+body{
+    font-family: 'Press Start 2P', monospace;
+    background: radial-gradient(circle at 10% 10%, #9be2ff 0%, var(--mario-bg) 60%);
+    color: #000;
+    margin: 0;
+}
+
+header h1, .header-inner h1 {
+    color: var(--mario-gold);
+    text-shadow: 3px 3px 0 #000;
+}
+
+.main-container, .container {
+    background: var(--card-bg);
+    color: #000;
+    padding: 20px;
+    border: var(--pixel-border);
+    border-radius: 6px;
+    box-shadow: 10px 12px 0 rgba(0,0,0,0.55);
+}
+
+.action-button, .next-button, button, a.action-button {
+    font-family: 'Press Start 2P', monospace;
+    background: linear-gradient(180deg, var(--mario-gold) 0%, #f0b020 70%);
+    color: #000;
+    border: 6px solid #000;
+    padding: 10px 14px;
+    text-decoration: none;
+    display: inline-block;
+    cursor: pointer;
+    box-shadow: 8px 8px 0 rgba(0,0,0,0.9);
+}
+
+.action-button:hover, .next-button:hover, button:hover, a.action-button:hover {
+    transform: translateY(-3px);
+}
+
+.feedback-message, .challenge-correct, .challenge-incorrect {
+    padding: 12px;
+    border-radius: 4px;
+    font-weight: 700;
+}
+
+.feedback-message.correct, .challenge-correct { background: var(--mario-green); color:#000; }
+.feedback-message.incorrect, .challenge-incorrect { background: var(--mario-red); color:#fff; }
+
+.step-card { border: 6px solid #000; transition: transform 0.18s ease, box-shadow 0.18s ease; background: #fff; }
+.step-card:hover { transform: translateY(-5px); box-shadow: 6px 8px 0 rgba(0,0,0,0.6); }
+
+/* utility */
+.hidden { display: none !important; }
+
+/* Small responsive fix for the press-start font which is large and monospace */
+@media (max-width: 720px) {
+    body { font-size: 12px; }
+    .action-button { padding: 8px 10px; }
+}

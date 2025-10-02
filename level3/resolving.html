@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exploring what you've learned....</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../retro.css">
+    <style>
+        /* Retro Mario-inspired theme */
+        :root{
+            --mario-red:#C62828;
+            --mario-blue:#1976D2;
+            --mario-green:#66BB6A;
+            --mario-gold:#FFD54F;
+            --card-bg: rgba(255,255,255,0.92);
+            --pixel-border: 6px solid #000000;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, Arial, sans-serif;
+            line-height: 1.45;
+            color: #fff;
+            margin: 0;
+            padding: 0;
+            background-color: #63a4ff; /* fallback */
+            /* Mario stage background (local image in same folder) */
+            background-image: url('underwater.jpg');
+            background-repeat: repeat;
+            background-position: center top;
+            background-size: contain; /* cover the viewport */
+            background-attachment: fixed;
+        }
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+        .step-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .step-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        #hosts-file-simulator, #terminal-output {
+            font-family: 'Courier New', Courier, monospace;
+            background-color: #1e293b;
+            color: #a7b3c2;
+            border: 1px solid #334155;
+            white-space: pre-wrap;
+            line-height: 1.5;
+        }
+        #simulator-output {
+            transition: all 0.3s ease;
+        }
+        /* Custom output classes for simulator */
+        .output-success { background-color: #dcfce7; border-color: #4ade80; color: #166534; }
+        .output-dns { background-color: #dbeafe; border-color: #60a5fa; color: #1e40af; }
+        .output-error { background-color: #fee2e2; border-color: #f87171; color: #991b1b; }
+        
+        /* Custom feedback classes for challenges */
+        .challenge-correct { background-color: #dcfce7; border: 1px solid #4ade80; color: #166534; }
+        .challenge-incorrect { background-color: #fee2e2; border: 1px solid #f87171; color: #991b1b; }
+
+        /* Style radio buttons and labels */
+        .diagnosis-option {
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+            cursor: pointer;
+        }
+        .diagnosis-option:hover {
+            background-color: #f1f5f9;
+        }
+    </style>
+</head>
+
+<header class="text-center mb-12">
+    <h1 class="text-4xl md:text-5xl font-bold text-slate-800">Exploring what you've learned....</h1>
+    <div id="main-score-board" class="mt-4 inline-block bg-yellow-500 text-slate-800 py-2 px-6 rounded-lg shadow-lg border-2 border-slate-700">
+        <span class="text-2xl font-bold">Challenge Score: <span id="total-challenge-score">0</span> / 3</span>
+    </div>
+</header>
+
+<body class="p-4 md:p-8">
+
+    <div class="container">
+        <audio id="audio-correct" src="../mario_1up.mp3" preload="auto"></audio>
+        <audio id="audio-wrong" src="../mario_die.mp3" preload="auto"></audio>
+        <audio id="audio-stage-clear" src="../mario_stage_clear.mp3" preload="auto"></audio>
+        <header class="text-center mb-12">
+            <h1 class="text-4xl md:text-5xl font-bold text-slate-800">Exploring what you've learned....</h1>
+            
+        </header>
+
+        <main>
+            <section id="lookup-order" class="mb-16">
+                <h2 class="text-3xl font-bold text-center text-slate-700 mb-8">Let's revisit the DNS heirarchy - summarized"</h2>
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <div class="step-card bg-white p-6 rounded-lg shadow-md border-l-4 border-blue-500">
+                        <div class="flex items-center mb-4">
+                            <div class="text-3xl font-bold text-blue-500 mr-4">1</div>
+                            <h3 class="text-xl font-semibold text-slate-800">Phase 1: Local Setup & Preparation</h3>
+                        </div>
+                        <p class="text-slate-600">Your device first gets its basic network identity (IP and DNS server address) and then immediately checks its local caches and files to see if the info is already known locally.</p>
+                        <p class="mt-2 text-sm text-slate-500"><strong>Analogy:</strong> Plotting the course: You confirm you know your house address(IP address) and go to Google Maps to enter your final destination(DNS server address) before even starting your trip.</p>
+                    </div>
+
+                    <div class="step-card bg-white p-6 rounded-lg shadow-md border-l-4 border-emerald-500">
+                        <div class="flex items-center mb-4">
+                            <div class="text-3xl font-bold text-emerald-500 mr-4">2</div>
+                            <h3 class="text-xl font-semibold text-slate-800">Phase 2: Global Address Lookup</h3>
+                        </div>
+                        <p class="text-slate-600">If the address isn't found locally, the query is sent to the ISP's DNS server, which then works its way through the entire global system to find the final IP address, checking for any nicknames or shortcuts along the way.</p>
+                        <p class="mt-2 text-sm text-slate-500"><strong>Analogy:</strong> Calling the Global Information Desk: You call a national directory service and they look through all their records, maybe finding a forward address (CNAME) before giving you the final phone number (IP).</p>
+                    </div>
+
+                    <div class="step-card bg-white p-6 rounded-lg shadow-md border-l-4 border-purple-500 md:col-span-2 lg:col-span-1">
+                        <div class="flex items-center mb-4">
+                            <div class="text-3xl font-bold text-purple-500 mr-4">3</div>
+                            <h3 class="text-xl font-semibold text-slate-800">Connection & Delivery</h3>
+                        </div>
+                        <p class="text-slate-600">The final IP address is returned to your computer, which uses this specific address to establish a reliable, direct connection with the destination web server, initiating the loading of the webpage.</p>
+                        <p class="mt-2 text-sm text-slate-500"><strong>Analogy:</strong> Driving to the House: You use the exact street number (IP address) to drive to the correct location and knock on the door (establish connection) to receive your package (the webpage).</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="hosts-simulator" class="bg-white p-6 md:p-8 rounded-lg shadow-xl mb-16">
+                <h2 class="text-3xl font-bold text-center text-slate-700 mb-4">The 'hosts' File Simulator (Step 2 Priority)</h2>
+                <p class="text-center text-slate-600 mb-8">See how a local file can override a global DNS lookup.</p>
+                
+                <div class="grid lg:grid-cols-2 gap-8 items-start">
+                    <div class="order-2 lg:order-1">
+                        <h3 class="text-xl font-semibold mb-4 text-slate-800">Your Simulated 'hosts' File & Testing</h3>
+                        
+                        <div id="hosts-file-simulator" class="w-full h-48 p-4 rounded-md text-sm leading-6 overflow-auto mb-4">
+                            <div id="hosts-content">
+                                <div># This is a comment. Lines starting with # are ignored.</div>
+                                <div>127.0.0.1&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;localhost</div>
+                            </div>
+                        </div>
+
+                        <div class="mt-6 grid sm:grid-cols-3 gap-4">
+                             <div>
+                                <label for="ip-input" class="block text-sm font-medium text-slate-700">IP Address</label>
+                                <input type="text" id="ip-input" value="127.0.0.1" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                            </div>
+                            <div>
+                                <label for="domain-input" class="block text-sm font-medium text-slate-700">Domain Name</label>
+                                <input type="text" id="domain-input" placeholder="e.g., example.com" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                            </div>
+                            <button id="add-entry-btn" class="sm:self-end w-full bg-blue-600 text-white font-semibold py-2 px-4 rounded-md hover:bg-blue-700 transition">Add Entry</button>
+                        </div>
+                        
+                        <div class="flex items-end gap-4 mt-6">
+                            <div class="flex-grow">
+                                <label for="test-domain-input" class="block text-sm font-medium text-slate-700">Domain to Visit (Test)</label>
+                                <input type="text" id="test-domain-input" placeholder="e.g., google.com" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                            </div>
+                            <button id="test-lookup-btn" class="bg-emerald-600 text-white font-semibold py-2 px-4 rounded-md hover:bg-emerald-700 transition">Lookup</button>
+                        </div>
+                        
+                        <button id="reset-sim-btn" class="mt-4 text-sm text-slate-500 hover:text-slate-700">Reset Simulator</button>
+
+                        <div class="mt-6">
+                             <h3 class="text-lg font-semibold mb-2 text-slate-800">Result:</h3>
+                             <div id="simulator-output" class="p-4 border-2 border-dashed border-slate-300 rounded-md min-h-[80px] flex items-center justify-center text-center">
+                                 Enter a domain to test and click "Lookup".
+                             </div>
+                        </div>
+                    </div>
+
+                    <div class="order-1 lg:order-2 bg-slate-50 p-6 rounded-lg border border-slate-200">
+                        <h3 class="text-xl font-semibold mb-4 text-slate-800">Hosts File Lab Guide</h3>
+                        <ol class="space-y-4 text-sm list-decimal list-inside text-slate-600">
+                            <li>The default DNS IP for <b>google.com</b> is <b>142.250.191.142</b>.</li>
+                            <li>In the <b>'Domain to Visit'</b> section, try looking up <b>google.com</b> before adding an entry. Notice the result!</li>
+                            <li>Add to <b>'IP address'</b> section: <b>127.0.0.1</b>, and add to the <b>'Domain Name'</b> section: <b>google.com</b> then click the <b>'Add entry'</b> button</li>
+                            <li>Test <b>'google.com'</b> again. Notice the priority shift!</li>
+                            <li>Reset the simulator. Try looking up <b>doesnotexist.com</b> before adding an entry</li>
+                            <li>Now add <b>doesnotexist.com</b> to the hosts file and test out that website. Look what happens!</li>
+                        </ol>
+                        <hr class="my-4 border-slate-300">
+                        <p class="text-sm text-slate-700"><strong>Concept Check:</strong> The hosts file is often used by malware to redirect or block known security sites, or by developers to test websites locally before they go live.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="challenge-hosts" class="bg-white p-6 md:p-8 rounded-lg shadow-xl border-t-4 border-indigo-300 mb-16">
+                <h2 class="text-3xl font-bold text-center text-slate-700 mb-2">Challenge 1: The Classroom Redirect (DNS/Hosts)</h2>
+                <p class="text-center text-slate-600 mb-8">Use your knowledge of the DNS lookup order to diagnose and solve the user's problem.</p>
+                
+                <div class="max-w-3xl mx-auto">
+                    <div class="bg-amber-50 p-6 rounded-lg border border-amber-200 mb-6">
+                        <p class="font-semibold text-lg text-amber-800 mb-2">The Call:</p>
+                        <p class="text-slate-700">"I'm using my older brother's computer for school, but when I type in <strong class="text-red-600">classroom.myschool.edu</strong>, the computer goes to <strong class="text-red-600">taco-party.com</strong> instead! It works fine on my phone. What's wrong with the computer's connection?"</p>
+                    </div>
+                    
+                    <h3 class="text-xl font-semibold mb-4 text-slate-800">Diagnosis:</h3>
+                    
+                    <div class="space-y-4">
+                        <label class="block diagnosis-option p-3 rounded-md border border-slate-200">
+                            <input type="radio" name="diagnosis-hosts" value="dhcp" class="mr-2 text-blue-600 focus:ring-blue-500">
+                            <span class="text-slate-700">A. The computer's <b>DHCP lease</b> has expired.</span>
+                        </label>
+                        <label class="block diagnosis-option p-3 rounded-md border border-slate-200">
+                            <input type="radio" name="diagnosis-hosts" value="dns" class="mr-2 text-blue-600 focus:ring-blue-500">
+                            <span class="text-slate-700">B. The <b>ISP's main DNS server</b> is misconfigured.</span>
+                        </label>
+                        <label class="block diagnosis-option p-3 rounded-md border border-slate-200">
+                            <input type="radio" name="diagnosis-hosts" value="hosts" class="mr-2 text-blue-600 focus:ring-blue-500">
+                            <span class="text-slate-700">C. The computer's <b>local `hosts` file</b> has been modified.</span>
+                        </label>
+                        <label class="block diagnosis-option p-3 rounded-md border border-slate-200">
+                            <input type="radio" name="diagnosis-hosts" value="cache" class="mr-2 text-blue-600 focus:ring-blue-500">
+                            <span class="text-slate-700">D. The web browser's <b>cache</b> is holding onto an old redirection entry.</span>
+                        </label>
+                    </div>
+
+                    <button id="check-hosts-challenge-btn" class="mt-6 w-full bg-indigo-600 text-white font-semibold py-3 px-4 rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition">Check Diagnosis</button>
+                    
+                    <div id="hosts-challenge-feedback" class="mt-6 p-4 rounded-md text-center hidden"></div>
+                </div>
+            </section>
+
+            <section id="challenge-dhcp" class="bg-white p-6 md:p-8 rounded-lg shadow-xl border-t-4 border-yellow-500 mb-16">
+                <h2 class="text-3xl font-bold text-center text-slate-700 mb-2">Challenge 2: The Rogue IP Printer (DHCP)</h2>
+                <p class="text-center text-slate-600 mb-8">Test your knowledge of DHCP components: Leases, Reservations, Scope, and Exclusions.</p>
+                
+                <div class="max-w-3xl mx-auto">
+                    <div class="bg-amber-50 p-6 rounded-lg border border-amber-200 mb-6">
+                        <p class="font-semibold text-lg text-amber-800 mb-2">The Call:</p>
+                        <p class="text-slate-700">"Our secure network printer, which <strong class="text-red-600">is supposed to always use 192.168.1.50</strong> for network access, has suddenly started pulling a random IP address like 192.168.1.155 and is unreachable. We need that specific 192.168.1.50 address back. What's the *most likely* cause on the DHCP server?"</p>
+                    </div>
+                    
+                    <h3 class="text-xl font-semibold mb-4 text-slate-800">Diagnosis:</h3>
+                    
+                    <div class="space-y-4">
+                        <label class="block diagnosis-option p-3 rounded-md border border-slate-200">
+                            <input type="radio" name="diagnosis-dhcp" value="scope" class="mr-2 text-blue-600 focus:ring-blue-500">
+                            <span class="text-slate-700">A. The device IP is now outside the DHCP <b>Scope</b> range.</span>
+                        </label>
+                        <label class="block diagnosis-option p-3 rounded-md border border-slate-200">
+                            <input type="radio" name="diagnosis-dhcp" value="lease" class="mr-2 text-blue-600 focus:ring-blue-500">
+                            <span class="text-slate-700">B. The device's <b>DHCP Lease</b> expired, causing it to randomly request a new one.</span>
+                        </label>
+                        <label class="block diagnosis-option p-3 rounded-md border border-slate-200">
+                            <input type="radio" name="diagnosis-dhcp" value="reservation" class="mr-2 text-blue-600 focus:ring-blue-500">
+                            <span class="text-slate-700">C. The <b>DHCP Reservation</b> for the printer's MAC address has been deleted or is incorrect.</span>
+                        </label>
+                        <label class="block diagnosis-option p-3 rounded-md border border-slate-200">
+                            <input type="radio" name="diagnosis-dhcp" value="exclusion" class="mr-2 text-blue-600 focus:ring-blue-500">
+                            <span class="text-slate-700">D. The IP address <b>192.168.1.50</b> was mistakenly added to the <b>DHCP Exclusion</b> list.</span>
+                        </label>
+                    </div>
+
+                    <button id="check-dhcp-challenge-btn" class="mt-6 w-full bg-yellow-600 text-white font-semibold py-3 px-4 rounded-md hover:bg-yellow-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-500 transition">Check Diagnosis</button>
+                    
+                    <div id="dhcp-challenge-feedback" class="mt-6 p-4 rounded-md text-center hidden"></div>
+                </div>
+            </section>
+
+            <section id="challenge-deadend" class="bg-white p-6 md:p-8 rounded-lg shadow-xl border-t-4 border-green-500 mb-16">
+                <h2 class="text-3xl font-bold text-center text-slate-700 mb-2">Challenge 3: The Dead End (Gateway/WAN)</h2>
+                <p class="text-center text-slate-600 mb-8">Pinpoint the failure point between local network access and external access.</p>
+                
+                <div class="max-w-3xl mx-auto">
+                    <div class="bg-amber-50 p-6 rounded-lg border border-amber-200 mb-6">
+                        <p class="font-semibold text-lg text-amber-800 mb-2">The Call:</p>
+                        <p class="text-slate-700">"I ran a test: I can successfully <b>ping</b> my router's IP address (192.168.1.1), but when I try to <b>ping</b> Google's external IP (142.250.191.142), the requests time out. My co-worker sitting next to me is online just fine. Where is the most likely communication failure?"</p>
+                    </div>
+                    
+                    <h3 class="text-xl font-semibold mb-4 text-slate-800">Diagnosis:</h3>
+                    
+                    <div class="space-y-4">
+                        <label class="block diagnosis-option p-3 rounded-md border border-slate-200">
+                            <input type="radio" name="diagnosis-deadend" value="dns" class="mr-2 text-blue-600 focus:ring-blue-500">
+                            <span class="text-slate-700">A. The device's <b>DNS Server</b> is incorrect.</span>
+                        </label>
+                        <label class="block diagnosis-option p-3 rounded-md border border-slate-200">
+                            <input type="radio" name="diagnosis-deadend" value="hosts" class="mr-2 text-blue-600 focus:ring-blue-500">
+                            <span class="text-slate-700">B. A bad entry in the local <b>hosts file</b>.</span>
+                        </label>
+                        <label class="block diagnosis-option p-3 rounded-md border border-slate-200">
+                            <input type="radio" name="diagnosis-deadend" value="gateway" class="mr-2 text-blue-600 focus:ring-blue-500">
+                            <span class="text-slate-700">C. The <b>Default Gateway</b> (router) is not connected to the internet.</span>
+                        </label>
+                        <label class="block diagnosis-option p-3 rounded-md border border-slate-200">
+                            <input type="radio" name="diagnosis-deadend" value="subnet" class="mr-2 text-blue-600 focus:ring-blue-500">
+                            <span class="text-slate-700">D. The device's <b>Subnet Mask</b> is wrong.</span>
+                        </label>
+                    </div>
+
+                    <button id="check-deadend-challenge-btn" class="mt-6 w-full bg-green-600 text-white font-semibold py-3 px-4 rounded-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition">Check Diagnosis</button>
+                    
+                    <div id="deadend-challenge-feedback" class="mt-6 p-4 rounded-md text-center hidden"></div>
+                </div>
+            </section>
+
+            <section id="tool-simulator" class="bg-gray-100 p-6 md:p-8 rounded-lg shadow-xl border-t-4 border-slate-600 mb-16">
+                <h2 class="text-3xl font-bold text-center text-slate-700 mb-4">Interactive Command-Line Simulator</h2>
+                <p class="text-center text-slate-600 mb-8">This terminal is set to simulate a failure state from Challenge #3. Follow the directions in the simulator to know what to do.</p>
+                <div class="max-w-4xl mx-auto">
+                    <div id="terminal-output" class="w-full h-64 p-4 rounded-md text-sm leading-6 overflow-y-scroll mb-4">
+                        <span class="text-green-400">Welcome to the Network Diagnostic Simulator.</span><br>
+                        Type <code>help</code>, to see what commands are available to you.<br> Refer to challenge 3 to know how to use your available commands. <br> Type <code>complete_challenge</code> when you think you have finished.
+                    </div>
+                    <div class="flex items-center">
+                        <span class="text-sm font-semibold text-slate-700 mr-2">C:\Users\Student></span>
+                        <input type="text" id="terminal-input" class="flex-grow rounded-md border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 font-mono" autofocus>
+                    </div>
+                    <div id="terminal-feedback" class="mt-4 text-sm text-slate-600"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        
+        // --- Audio Functions ---
+        const audioCorrect = document.getElementById('audio-correct'); // This is mario_1up.mp3
+        const audioWrong = document.getElementById('audio-wrong');   // This is mario_die.mp3
+        const audioStageClear = document.getElementById('audio-stage-clear'); // This is mario_stage_clear.mp3
+
+        const playCorrectSound = () => {
+            // Ensure sound can be played from the beginning instantly
+            audioCorrect.currentTime = 0; 
+            audioCorrect.play().catch(e => console.log('Correct audio playback failed:', e));
+        };
+        const playWrongSound = () => {
+            audioWrong.currentTime = 0;
+            audioWrong.play().catch(e => console.log('Wrong audio playback failed:', e));
+        };
+        const playStageClearSound = () => {
+            audioStageClear.currentTime = 0;
+            audioStageClear.play().catch(e => console.log('Stage Clear audio playback failed:', e));
+        };
+        // -----------------------
+        
+        // --- Scoreboard Setup ---
+        let challengeScore = 0;
+        const totalScoreDisplay = document.getElementById('total-challenge-score');
+        
+        // This set tracks which challenges have been correctly answered to prevent re-scoring
+        const solvedChallenges = new Set();
+        
+        const updateScoreDisplay = () => {
+            totalScoreDisplay.textContent = challengeScore;
+        };
+
+        // --- Challenge Check Logic (MCQs) ---
+        function checkChallenge(buttonId, radioName, correctValue, feedbackId, successMessage, challengeKey) {
+            const button = document.getElementById(buttonId);
+            const feedbackDiv = document.getElementById(feedbackId);
+
+            button.addEventListener('click', () => {
+                // If already solved, do nothing
+                if (solvedChallenges.has(challengeKey)) {
+                    feedbackDiv.textContent = '✅ Already solved! Nice work.';
+                    feedbackDiv.classList.add('challenge-correct');
+                    feedbackDiv.classList.remove('hidden', 'challenge-incorrect');
+                    return;
+                }
+                
+                const selectedRadio = document.querySelector(`input[name="diagnosis-${radioName}"]:checked`);
+                
+                feedbackDiv.classList.remove('hidden', 'challenge-correct', 'challenge-incorrect');
+
+                if (!selectedRadio) {
+                    feedbackDiv.textContent = 'Please select an option before checking.';
+                    feedbackDiv.classList.add('challenge-incorrect');
+                    return;
+                }
+
+                if (selectedRadio.value === correctValue) {
+                    feedbackDiv.textContent = '✅ Correct! ' + successMessage;
+                    feedbackDiv.classList.add('challenge-correct');
+                    feedbackDiv.classList.remove('challenge-incorrect');
+                    playCorrectSound(); // Play correct sound (1up) on success
+                    
+                    if (!solvedChallenges.has(challengeKey)) {
+                        challengeScore++;
+                        solvedChallenges.add(challengeKey);
+                        updateScoreDisplay();
+                    }
+                    
+                    button.disabled = true; // Disable button once solved
+                } else {
+                    feedbackDiv.textContent = '❌ Incorrect. Review your notes and try again.';
+                    feedbackDiv.classList.add('challenge-incorrect');
+                    feedbackDiv.classList.remove('challenge-correct');
+                    playWrongSound(); // Play wrong sound (die) on failure
+                }
+            });
+        }
+
+        // Challenge 1: Hosts File (Correct: hosts)
+        checkChallenge(
+            'check-hosts-challenge-btn', 
+            'hosts', 
+            'hosts', 
+            'hosts-challenge-feedback',
+            'The local hosts file takes priority over global DNS, causing the redirect.',
+            'hosts'
+        );
+
+        // Challenge 2: DHCP (Correct: reservation)
+        checkChallenge(
+            'check-dhcp-challenge-btn', 
+            'dhcp', 
+            'reservation', 
+            'dhcp-challenge-feedback',
+            'A DHCP Reservation ties a specific IP to a MAC address, ensuring the printer always gets the correct IP.',
+            'dhcp'
+        );
+
+        // Challenge 3: Gateway (Correct: gateway)
+        checkChallenge(
+            'check-deadend-challenge-btn', 
+            'deadend', 
+            'gateway', 
+            'deadend-challenge-feedback',
+            'Pinging the router works, but pinging an external IP fails. This indicates the local machine\'s Default Gateway setting is likely incorrect, preventing traffic from leaving the local network correctly.',
+            'deadend'
+        );
+
+
+        // --- Hosts File Simulator Logic (Unchanged) ---
+        const hostsContentDiv = document.getElementById('hosts-content');
+        const ipInput = document.getElementById('ip-input');
+        const domainInput = document.getElementById('domain-input');
+        const addEntryBtn = document.getElementById('add-entry-btn');
+        const testDomainInput = document.getElementById('test-domain-input');
+        const testLookupBtn = document.getElementById('test-lookup-btn');
+        const simulatorOutput = document.getElementById('simulator-output');
+        const resetSimBtn = document.getElementById('reset-sim-btn');
+        
+        let hostsEntries = [
+            { ip: '127.0.0.1', domain: 'localhost', default: true }
+        ];
+
+        const GOOGLE_IP = '142.250.191.142'; 
+
+        const updateHostsDisplay = () => {
+            hostsContentDiv.innerHTML = '<div># This is a comment. Lines starting with # are ignored.</div>';
+            hostsEntries.forEach(entry => {
+                const spaces = '&nbsp;'.repeat(16 - entry.ip.length);
+                const div = document.createElement('div');
+                div.innerHTML = `${entry.ip}${spaces}${entry.domain}`;
+                hostsContentDiv.appendChild(div);
+            });
+        };
+
+        const isValidIP = (ip) => /^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(ip);
+        const isValidDomain = (domain) => /^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(domain);
+
+        addEntryBtn.addEventListener('click', () => {
+            const ip = ipInput.value.trim();
+            const domain = domainInput.value.trim().toLowerCase();
+
+            if (isValidIP(ip) && isValidDomain(domain)) {
+                hostsEntries = hostsEntries.filter(entry => entry.domain !== domain); 
+                hostsEntries.push({ ip: ip, domain: domain, default: false });
+                updateHostsDisplay();
+                domainInput.value = '';
+                simulatorOutput.textContent = `Entry added: ${ip} for ${domain}.`;
+                simulatorOutput.className = 'output-success p-4 rounded-md text-center min-h-[80px] flex items-center justify-center';
+            } else {
+                simulatorOutput.textContent = 'Invalid IP or Domain format.';
+                simulatorOutput.className = 'output-error p-4 rounded-md text-center min-h-[80px] flex items-center justify-center';
+            }
+        });
+
+        testLookupBtn.addEventListener('click', () => {
+            const testDomain = testDomainInput.value.trim().toLowerCase();
+            
+            const hostsMatch = hostsEntries.find(entry => entry.domain === testDomain);
+            
+            if (hostsMatch) {
+                simulatorOutput.textContent = `Hosts File MATCH! ${testDomain} resolves to: ${hostsMatch.ip}`;
+                simulatorOutput.className = 'output-success p-4 rounded-md text-center min-h-[80px] flex items-center justify-center';
+            } else if (testDomain === 'google.com') {
+                simulatorOutput.textContent = `Hosts File MISS. Global DNS resolves google.com to: ${GOOGLE_IP}`;
+                simulatorOutput.className = 'output-dns p-4 rounded-md text-center min-h-[80px] flex items-center justify-center';
+            } else if (testDomain === 'doesnotexist.com') {
+                 simulatorOutput.textContent = `Hosts File MISS. Global DNS Query FAILED. Domain not found.`;
+                simulatorOutput.className = 'output-error p-4 rounded-md text-center min-h-[80px] flex items-center justify-center';
+            } else {
+                simulatorOutput.textContent = `Hosts File MISS. Global DNS Query for ${testDomain} FAILED/NOT FOUND.`;
+                simulatorOutput.className = 'output-error p-4 rounded-md text-center min-h-[80px] flex items-center justify-center';
+            }
+        });
+
+        // --- Reset Function ---
+        const resetSimulator = () => {
+             // Reset hosts sim
+             hostsEntries = [{ ip: '127.0.0.1', domain: 'localhost', default: true }];
+             updateHostsDisplay();
+             simulatorOutput.textContent = 'Enter a domain to test and click "Lookup".';
+             simulatorOutput.className = 'p-4 border-2 border-dashed border-slate-300 rounded-md min-h-[80px] flex items-center justify-center text-center';
+             ipInput.value = '127.0.0.1';
+             domainInput.value = '';
+             testDomainInput.value = '';
+             
+             // Reset challenge feedback and score
+             document.querySelectorAll('[id$="-challenge-feedback"]').forEach(div => {
+                 div.classList.add('hidden');
+                 div.innerHTML = '';
+             });
+             document.querySelectorAll('[id^="check-"][id$="-challenge-btn"]').forEach(btn => {
+                btn.disabled = false;
+             });
+             challengeScore = 0;
+             solvedChallenges.clear();
+             updateScoreDisplay();
+
+             // Reset terminal state tracker
+             requiredSteps = {
+                help: false,
+                ipconfig: false,
+                pingLocal: false,
+                pingWAN: false
+            };
+            
+             // Reset terminal
+             terminalOutput.innerHTML = 'C:\\Users\\Student> <span class="text-green-400">Welcome to the Network Diagnostic Simulator.</span><br>C:\\Users\\Student> Type <code>help</code>, to see what commands are available to you.<br> Refer to challenge 3 to know how to use your available commands. <br> Type <code>complete_challenge</code> when you think you have finished.';
+             terminalInput.value = '';
+             terminalFeedback.textContent = ''; 
+             terminalInput.disabled = false;
+        };
+
+        resetSimBtn.addEventListener('click', resetSimulator);
+        
+        // Initial display
+        updateHostsDisplay();
+        
+        // --- Terminal Simulator Logic ---
+        const terminalInput = document.getElementById('terminal-input');
+        const terminalOutput = document.getElementById('terminal-output');
+        const terminalFeedback = document.getElementById('terminal-feedback');
+
+        // --- Terminal State Tracker for Challenge Completion ---
+        let requiredSteps = {
+            help: false,
+            ipconfig: false,
+            pingLocal: false,
+            pingWAN: false
+        };
+        
+        const isTroubleshootingComplete = () => {
+            return requiredSteps.help && requiredSteps.ipconfig && requiredSteps.pingLocal && requiredSteps.pingWAN;
+        };
+        
+        // Simulator State (reflects Challenge 3 scenario: Wrong Gateway)
+        let simState = {
+            ip: '192.168.1.254',
+            gateway: '192.168.1.100', // Incorrect Gateway (The issue)
+            dns: '8.8.8.8',
+            wan_ip: '142.250.191.142', // Google IP
+        };
+
+        const appendOutput = (text, colorClass = '') => {
+            terminalOutput.innerHTML += `<br>C:\\Users\\Student>${colorClass ? ` <span class="${colorClass}">` : ''}${text}${colorClass ? '</span>' : ''}`;
+            terminalOutput.scrollTop = terminalOutput.scrollHeight;
+        };
+
+        terminalInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                const command = terminalInput.value.trim().toLowerCase();
+                appendOutput(command, 'text-yellow-400');
+                terminalInput.value = '';
+                handleTerminalInput(command);
+            }
+        });
+        
+        const handleTerminalInput = (command) => {
+            const parts = command.split(' ');
+            const baseCommand = parts[0];
+            terminalFeedback.classList.remove('bg-red-200', 'text-red-800', 'bg-green-200', 'text-green-800');
+            terminalFeedback.textContent = '';
+
+
+            if (baseCommand === 'help') {
+                requiredSteps.help = true; 
+                appendOutput('Available commands: ipconfig /all, ping [ip], complete_challenge', 'text-green-400');
+            } 
+            // --- STAGE CLEAR COMMAND ---
+            else if (baseCommand === 'complete_challenge') {
+                terminalFeedback.className = 'mt-4 p-2 rounded';
+                
+                if (!isTroubleshootingComplete()) {
+                    terminalFeedback.textContent = "❌ No no no! You haven't finished troubleshooting yet!";
+                    terminalFeedback.classList.add('bg-red-200', 'text-red-800');
+                    playWrongSound(); // Play mario_die.mp3
+                    appendOutput('Incomplete: Review the required diagnostic steps (help, ipconfig /all, ping 192.168.1.1, ping 142.250.191.142).', 'text-red-400 font-bold');
+                    return; 
+                }
+
+                // SUCCESS PATH
+                terminalFeedback.textContent = '🥳 Simulation Complete! All diagnostic steps logged.';
+                terminalFeedback.classList.add('bg-green-200', 'text-green-800');
+                
+                // *** UPDATED SOUND TO MARIO STAGE CLEAR ***
+                playStageClearSound(); 
+                
+                appendOutput('STAGE CLEAR: Network issue logged. Exiting simulator...', 'text-green-400 font-bold');
+                terminalInput.disabled = true;
+            }
+            // --- IPCONFIG /ALL ---
+            else if (baseCommand === 'ipconfig' && parts[1] === '/all') {
+                requiredSteps.ipconfig = true; 
+                appendOutput(`
+                    Ethernet adapter:
+                      IPv4 Address. . . . . . . . . . . : ${simState.ip}
+                      Subnet Mask . . . . . . . . . . . : 255.255.255.0
+                      Default Gateway . . . . . . . . . : ${simState.gateway} 
+                      DNS Servers . . . . . . . . . . . : ${simState.dns}
+                `, 'text-blue-400');
+            } 
+            // --- PING ---
+            else if (baseCommand === 'ping') {
+                const target = parts[1];
+                if (!target) {
+                     appendOutput('Ping requires an IP address. Usage: ping [ip]', 'text-red-400');
+                     return;
+                }
+                
+                if (target === '192.168.1.1') { // Ping Router (Local)
+                    requiredSteps.pingLocal = true; 
+                    appendOutput(`
+                        Pinging 192.168.1.1 with 32 bytes of data:
+                        Reply from 192.168.1.1: bytes=32 time<1ms TTL=64
+                        Reply from 192.168.1.1: bytes=32 time<1ms TTL=64
+                        Ping statistics for 192.168.1.1: Packets: Sent = 2, Received = 2, Lost = 0 (0% loss)
+                        
+                        <span class="text-green-400">Success: Local router connectivity confirmed.</span>
+                    `, 'text-green-400');
+                } else if (target === simState.wan_ip) { // Ping External (WAN)
+                    requiredSteps.pingWAN = true; 
+                    
+                    // Always show failure, as the issue (incorrect gateway) is not fixable in this version
+                    appendOutput(`
+                        Pinging ${simState.wan_ip} with 32 bytes of data:
+                        Request timed out.
+                        Request timed out.
+                        Ping statistics for ${simState.wan_ip}: Packets: Sent = 2, Received = 0, Lost = 2 (100% loss)
+                        
+                        <span class="text-red-400">Failure: You can reach the router, but traffic is not leaving your network.</span>
+                    `, 'text-red-400');
+                } else {
+                    appendOutput(`Unknown host or IP: ${target}`, 'text-red-400');
+                }
+            } 
+            // --- REMOVED FIX GATEWAY COMMAND HANDLING ---
+            else {
+                appendOutput(`'${command}' is not recognized as an internal or external command.`, 'text-red-400');
+            }
+        };
+    });
+</script>
+</body>
+</html>

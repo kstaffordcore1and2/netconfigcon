@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Name Resolution Challenge</title>
+    <link rel="stylesheet" href="challenge-style.css">
+    <link rel="stylesheet" href="../retro.css">
+    <!-- Audio assets (repo root relative) -->
+    <audio id="audio-correct" src="../mario_1up.mp3" preload="auto"></audio>
+    <audio id="audio-wrong" src="../mario_die.mp3" preload="auto"></audio>
+    <audio id="audio-stage-clear" src="../mario_stage_clear.mp3" preload="auto"></audio>
+    <style>
+        /* Decorative vines on left and right using the vine.jpg in this folder */
+        body {
+            /* subtle background color behind the vine image */
+            background-color: #6B88FE;
+        }
+
+        body::before, body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            width: 96px; /* adjust to taste */
+            background-image: url('vine.gif');
+            background-repeat: repeat-y;
+            background-position: center top;
+            background-size: contain;
+            pointer-events: none; /* let clicks pass through */
+            z-index: 0;
+            opacity: 1;
+            will-change: transform;
+        }
+        body::before { left: 0; }
+        body::after { right: 0; }
+
+        /* gentle sway animation for a bit of life */
+        @keyframes vine-sway {
+            0% { transform: translateX(0) rotate(0deg); }
+            50% { transform: translateX(6px) rotate(1.5deg); }
+            100% { transform: translateX(0) rotate(0deg); }
+        }
+
+        body::before {
+            transform-origin: bottom center;
+            animation: vine-sway 6s ease-in-out infinite;
+        }
+        body::after {
+            transform-origin: bottom center;
+            animation: vine-sway 6s ease-in-out infinite;
+            animation-delay: 0.8s;
+            animation-direction: alternate-reverse;
+        }
+
+        /* Ensure page content appears above the vines */
+        .page-header, .header-inner, .main-container, .challenge-box, .quiz-box, .controls {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Hide vines (and animation) on narrow viewports so they don't crowd the layout */
+        @media (max-width: 900px) {
+            body::before, body::after { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <header class="page-header">
+        <div class="header-inner">
+            <h1>DNS Name Resolution Hierarchy</h1>
+            <p class="subtitle">Successfully complete the reording section and the challenge questions to move onto Level 2.</p>
+        </div>
+    </header>
+
+    <main class="main-container">
+
+        <section class="challenge-box">
+            <h2>Resolution Board</h2>
+            <div class="ordering-challenge">
+                <div class="left-panel">
+                    <h3 class="panel-title">Board</h3>
+                    <div id="drop-zones" class="drop-zones" aria-live="polite"></div>
+                    <div class="controls">
+                        <button id="check-order-button" class="action-button primary-button">Submit</button>
+                        <button id="reset-order-button" class="action-button" type="button">Reset</button>
+                        <div id="order-feedback" class="feedback-message" role="status" aria-live="polite"></div>
+                    </div>
+                </div>
+
+                <aside class="right-panel">
+                    <h3 class="panel-title">Available Components</h3>
+                    <div id="drag-items" class="drag-items" aria-label="Draggable steps"></div>
+                    <p class="hint">Tip: drag steps into the numbered slots. You can swap steps or return them to this area.</p>
+                </aside>
+            </div>
+        </section>
+
+        <section class="challenge-box quiz-box">
+            <h2>Quick Quiz</h2>
+            <div id="mc-quiz-container"></div>
+            <div class="controls">
+                <button id="submit-quiz-button" class="action-button primary-button">Submit Quiz</button>
+                <button id="reset-quiz-button" class="action-button" type="button">Reset Quiz</button>
+                <div id="quiz-score" class="feedback-message" role="status" aria-live="polite"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Level 2 Challenge button (hidden until Level 1 is fully completed) -->
+    <div style="text-align:center; margin:18px 0;">
+        <a id="level2-link" class="action-button success-button" href="../level2/dnshcp.html" style="display:none; padding:12px 18px;" title="Level 2 Challenge">Level 2 Challenge</a>
+    </div>
+
+    <script src="challenge-script.js"></script>
+</body>
+</html>
